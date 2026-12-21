@@ -76,19 +76,23 @@ func textBox(h uintptr, s string) {
 
 const WM_APP = 0x8000
 const (
-	idScan   = 101
-	idDrive  = 102
-	idBus    = 103
-	idMode   = 104
-	idEngine = 105
-	idGDP    = 106
-	idRead   = 107
-	idOpen   = 108
-	idForce  = 109
+	idScan     = 101
+	idDrive    = 102
+	idBus      = 103
+	idMode     = 104
+	idEngine   = 105
+	idGDP      = 106
+	idRead     = 107
+	idOpen     = 108
+	idForce    = 109
+	idMap      = 110
+	idTraining = 111
 )
 
 var hwnd, driveBox, busBox, modeBox, engineBox, gdpBox, forceBox, noteBox, outputBox, statusBox, scanBtn, readBtn, openBtn uintptr
-var instance, font uintptr
+var instance, font, mapBtn, monoFont, trainingNote uintptr
+var currentReport, currentMap string
+var showingMap bool
 var drives []Drive
 var candidates []Engine
 var all = catalog()
@@ -107,6 +111,7 @@ func setBusy(b bool) {
 		enable(h, !b)
 	}
 	enable(openBtn, !b && latestDir != "")
+	enable(mapBtn, !b && currentMap != "")
 }
 func add(class, title string, x, y, w, h, id int, style uintptr) uintptr {
 	r := call(u, "CreateWindowExW", 0, ptr(class), ptr(title), style|0x50000000, uintptr(x), uintptr(y), uintptr(w), uintptr(h), hwnd, uintptr(id), instance, 0)
@@ -116,7 +121,7 @@ func add(class, title string, x, y, w, h, id int, style uintptr) uintptr {
 func label(s string, x, y, w int) { add("STATIC", s, x, y, w, 22, 0, 0) }
 func layout() {
 	font = call(g, "GetStockObject", 17)
-	label("INTERSOFT  /  UNIVERSAL FLASH ID  v1.0", 18, 13, 920)
+	label("INTERSOFT  /  UNIVERSAL FLASH ID  v1.2", 18, 13, 920)
 	label("Select a physical disk and confirmed controller. USB bridge type is not a NAND controller.", 18, 37, 930)
 	label("Target physical drive", 18, 68, 740)
 	driveBox = add("COMBOBOX", "", 18, 90, 780, 250, idDrive, 0x200003)
@@ -133,13 +138,20 @@ func layout() {
 	noteBox = add("STATIC", "", 18, 270, 944, 66, 0, 0)
 	readBtn = add("BUTTON", "Read Flash ID", 18, 342, 180, 34, idRead, 0)
 	openBtn = add("BUTTON", "Open report folder", 210, 342, 185, 34, idOpen, 0)
-	statusBox = add("STATIC", "Ready", 412, 350, 550, 25, 0, 0)
-	outputBox = add("EDIT", "", 18, 390, 944, 320, 0, 0x00b00844|0x00010000)
+	mapBtn = add("BUTTON", "CH / CE Map", 407, 342, 145, 34, idMap, 0)
+	statusBox = add("STATIC", "Ready", 565, 350, 397, 25, 0, 0)
+	monoFont = call(g, "GetStockObject", 16) // SYSTEM_FIXED_FONT
+	outputBox = add("EDIT", "", 18, 390, 944, 256, 0, 0x00b008c4|0x00010000)
 	send(outputBox, 0xc5, 0x7ffffffe, 0)
+	add("STATIC", "", 18, 656, 944, 2, 0, 0x10) // separator
+	label("INTERSOFT  |  PROFESSIONAL DATA RECOVERY TRAINING", 18, 663, 655)
+	trainingNote = add("STATIC", trainingHint(""), 18, 684, 655, 25, 0, 0)
+	add("BUTTON", "WhatsApp: +91 98241 44698", 690, 665, 272, 40, idTraining, 0x10000)
 	combo(busBox, buses, 0)
 	combo(modeBox, modes, 0)
 	combo(gdpBox, gdps, 0)
 	enable(openBtn, false)
+	enable(mapBtn, false)
 	refreshEngines()
 	scan()
 }
@@ -172,8 +184,22 @@ func updateNote() {
 		n = candidates[i].Note + "\r\n" + d.label() + " | Mounted: " + d.Mounted
 	}
 	set(noteBox, n)
+	family := ""
+	if i >= 0 && i < len(candidates) {
+		family = candidates[i].Family
+	}
+	set(trainingNote, trainingHint(family))
+}
+func clearMap() {
+	currentMap, currentReport = "", ""
+	showingMap = false
+	set(mapBtn, "CH / CE Map")
+	send(outputBox, 0x30, font, 1)
+	enable(mapBtn, false)
 }
 func driveChanged() {
+	clearMap()
+	textBox(outputBox, "")
 	d, ok := selectedDrive()
 	b := 0
 	if ok {
@@ -213,6 +239,8 @@ func scan() {
 	if busy {
 		return
 	}
+	clearMap()
+	textBox(outputBox, "")
 	setBusy(true)
 	set(statusBox, "Scanning Windows disks...")
 	go func() {
@@ -297,6 +325,7 @@ func start() {
 	if msg(warning, 0x34|0x100) != 6 {
 		return
 	}
+	clearMap()
 	setBusy(true)
 	textBox(outputBox, "Preparing fresh session and rechecking target...\nDo not unplug the drive or terminate the utility while running.")
 	set(statusBox, "Running original engine...")
@@ -304,6 +333,12 @@ func start() {
 		out, dir := run(d, e, flags, gdp, modes[mode])
 		post(func() {
 			latestDir = dir
+			currentReport = out
+			if dir != "" {
+				if data, er := os.ReadFile(filepath.Join(dir, "Flash-map.txt")); er == nil {
+					currentMap = string(data)
+				}
+			}
 			setBusy(false)
 			textBox(outputBox, out)
 			set(statusBox, "Finished - review report and status")
@@ -391,7 +426,12 @@ func run(d Drive, e Engine, flags, gdp, mode string) (string, string) {
 	}
 	r := raw.String()
 	head := fmt.Sprintf("Target: %s\nSerial: %s\nEngine: %s\nOperator mode: %s\nProcess exit: %v\n\n", d.label(), d.Serial, e.ID, mode, err)
-	report := head + summary(r, d.Number, err == nil) + "\nRAW BACKEND OUTPUT\n" + r
+	mapping := flashMap(r, d.Number, err == nil)
+	mapErr := os.WriteFile(filepath.Join(dir, "Flash-map.txt"), []byte(head+mapping), 0600)
+	if mapErr != nil {
+		mapping += "\nMap save failed: " + mapErr.Error()
+	}
+	report := head + summary(r, d.Number, err == nil) + "\n" + mapping + "\nRAW BACKEND OUTPUT\n" + r
 	return save(report)
 }
 func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
@@ -417,6 +457,25 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 			}
 		case idRead:
 			start()
+		case idTraining:
+			// Open a fixed, public enquiry URL only after an explicit click.
+			// No drive identity, report, controller or other user data is transmitted.
+			if call(shell, "ShellExecuteW", hwnd, ptr("open"), ptr(trainingWhatsAppURL()), 0, 0, 1) <= 32 {
+				msg("Could not open WhatsApp. Contact Intersoft at +91 9824144698.", 0x30)
+			}
+		case idMap:
+			if currentMap != "" && !busy {
+				showingMap = !showingMap
+				if showingMap {
+					send(outputBox, 0x30, monoFont, 1)
+					textBox(outputBox, currentMap)
+					set(mapBtn, "Full Report")
+				} else {
+					send(outputBox, 0x30, font, 1)
+					textBox(outputBox, currentReport)
+					set(mapBtn, "CH / CE Map")
+				}
+			}
 		case idOpen:
 			if latestDir != "" {
 				call(shell, "ShellExecuteW", hwnd, ptr("open"), ptr(latestDir), 0, 0, 1)

@@ -1,6 +1,6 @@
 # Intersoft Universal SSD & NVMe Flash ID
 
-![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.0.0-orange)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue) ![License](https://img.shields.io/badge/license-MIT-green) ![Version](https://img.shields.io/badge/version-1.2.0-orange)
 
 A unified Windows desktop front end for identifying NAND flash in SSDs across SATA, NVMe and compatible USB bridges. Built for data recovery technicians, firmware researchers and storage repair labs.
 
@@ -17,6 +17,7 @@ Instead of manually launching separate controller-specific command-line tools, s
 - Manual Normal, ROM and Loader/GDP mode selection, where the backend supports it.
 - Controller model hints, explicit backend selection and SHA-256 verification of required utility files.
 - NAND ID parsing, controller and firmware information, backend descriptions, and raw session logs.
+- Dedicated CH / CE Map view and saved `Flash-map.txt`; direct coordinates, explicit zero/FF, conflicts and unreported positions are distinct. Uniform contiguous banks can be mapped provisionally with complete reported CH/CE masks; other banks remain unmapped.
 - Distinguishes plausible backend responses from incomplete reports, mismatched targets and empty IDs.
 
 ## Controller coverage
@@ -35,11 +36,11 @@ USB compatibility depends on the underlying controller, bridge and driver. A fam
 
 ## Download and run
 
-1. Download `Intersoft-Universal-Flash-ID-v1.0.0-Windows-x64.zip` from the repository's Releases page, once published, and extract it.
+1. Download `Intersoft-Universal-Flash-ID-v1.2.0-Windows-x64.zip` from the repository's Releases page, once published, and extract it.
 2. Obtain the compatible original `Flash ID.zip` archive from a source you are authorized to use. **It is not included in this repository or release.** Place it unchanged beside `Intersoft-Universal-Flash-ID.exe`. Exact internal file names and SHA-256 hashes must match `engines.json`.
 3. Run the EXE and approve the administrator prompt. Scan drives and select the intended physical disk.
 4. Select the actual SATA or NVMe protocol (for USB, choose the underlying protocol), known controller and applicable mode.
-5. Click **Read Flash ID**, review the warning and inspect the output. Open the session folder for raw reports.
+5. Click **Read Flash ID**, review the warning and inspect the output. Click **CH / CE Map** to switch to the map, then **Full Report** to return. Open the session folder for raw reports.
 
 Alternate archive location (PowerShell):
 
@@ -48,6 +49,12 @@ Alternate archive location (PowerShell):
 ```
 
 Windows 10/11 x64 is the intended platform. Reports are stored under `%LOCALAPPDATA%\Intersoft\FlashID\Sessions` (via Go's user cache directory). A bank/CE record count is not a physical NAND chip count.
+
+## Intersoft professional data recovery training
+
+Interested in practical HDD, SSD and NVMe data recovery, firmware troubleshooting, MRT and PC-3000 training? [Enquire via WhatsApp (+91 9824144698)](https://wa.me/919824144698?text=Hello%20Intersoft%2C%20I%20am%20using%20Universal%20Flash%20ID%20and%20would%20like%20details%20about%20your%20professional%20data%20recovery%20training%20courses.).
+
+The desktop application has a small, optional training footer. Only clicking its WhatsApp button opens a fixed enquiry URL in the default browser; users choose whether to send the message. No drive data, diagnostic reports or controller information is attached. There is no advertising SDK, background promotional network request, registration requirement or change to Flash ID availability.
 
 ## Data recovery safety
 
@@ -88,6 +95,8 @@ flowchart TD
 - `main_windows.go`: Win32 GUI, enumeration, external backend orchestration.
 - `core.go`: catalogue, matching, extraction and report parser.
 - `engines.json`: exact backend metadata and file integrity hashes.
+- `flashmap.go`: channel/CE map formatter and conservative mask-based inference.
+- `flashmap_test.go`: map regression tests.
 - `core_test.go`: offline tests; no live device commands.
 
 ## Contributing
@@ -100,4 +109,4 @@ The original wrapper source and documentation are offered under the [MIT License
 
 ## Project status
 
-v1.0.0 is the first public-ready wrapper release. Windows runtime and hardware testing, additional validated controller profiles and broader parser coverage are planned improvements, not implemented capabilities. This project is independent of the controller manufacturers and original utility authors.
+v1.2.0 adds an optional Intersoft training enquiry button; v1.1.0 introduced the channel/CE map. Windows runtime and hardware testing, additional validated controller profiles and broader parser coverage are planned improvements, not implemented capabilities. This project is independent of the controller manufacturers and original utility authors.

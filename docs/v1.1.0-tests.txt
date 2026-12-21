@@ -1,0 +1,46 @@
+=== RUN   TestBankParser
+--- PASS: TestBankParser (0.00s)
+=== RUN   TestCatalog
+--- PASS: TestCatalog (0.00s)
+=== RUN   TestExtractEveryEngine
+=== RUN   TestExtractEveryEngine/jm_fid
+=== RUN   TestExtractEveryEngine/maxio_nvme_fid
+=== RUN   TestExtractEveryEngine/mv1120_flash_id
+=== RUN   TestExtractEveryEngine/mv1160_flash_id
+=== RUN   TestExtractEveryEngine/phison_e7_flash_id
+=== RUN   TestExtractEveryEngine/phison_flash_id(pciide)
+=== RUN   TestExtractEveryEngine/phison_flash_id
+=== RUN   TestExtractEveryEngine/phison_nvme_flash_id
+=== RUN   TestExtractEveryEngine/phison_nvme_flash_id2
+=== RUN   TestExtractEveryEngine/phison_s12_flash_id
+=== RUN   TestExtractEveryEngine/rtl_flash_id
+=== RUN   TestExtractEveryEngine/rtl_nvme_flash_id
+=== RUN   TestExtractEveryEngine/sg_flash_id
+=== RUN   TestExtractEveryEngine/smi_flash_id_ata
+=== RUN   TestExtractEveryEngine/smi_flash_id_usb
+=== RUN   TestExtractEveryEngine/smi_sd_flash_id
+=== RUN   TestExtractEveryEngine/smi_nvme_flash_id
+--- PASS: TestExtractEveryEngine (0.11s)
+    --- PASS: TestExtractEveryEngine/jm_fid (0.02s)
+    --- PASS: TestExtractEveryEngine/maxio_nvme_fid (0.00s)
+    --- PASS: TestExtractEveryEngine/mv1120_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/mv1160_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/phison_e7_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/phison_flash_id(pciide) (0.00s)
+    --- PASS: TestExtractEveryEngine/phison_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/phison_nvme_flash_id (0.03s)
+    --- PASS: TestExtractEveryEngine/phison_nvme_flash_id2 (0.04s)
+    --- PASS: TestExtractEveryEngine/phison_s12_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/rtl_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/rtl_nvme_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/sg_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/smi_flash_id_ata (0.00s)
+    --- PASS: TestExtractEveryEngine/smi_flash_id_usb (0.00s)
+    --- PASS: TestExtractEveryEngine/smi_sd_flash_id (0.00s)
+    --- PASS: TestExtractEveryEngine/smi_nvme_flash_id (0.00s)
+=== RUN   TestIdentity
+--- PASS: TestIdentity (0.00s)
+=== RUN   TestFlashMap
+--- PASS: TestFlashMap (0.00s)
+PASS
+ok  	intersoft/universalflashid	0.112s
