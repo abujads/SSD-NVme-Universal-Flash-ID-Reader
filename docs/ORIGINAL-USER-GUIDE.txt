@@ -1,0 +1,89 @@
+INTERSOFT UNIVERSAL SSD / NVMe FLASH ID v1.0
+Windows x64 portable | Original utility integration | Lab use
+
+QUICK START
+1. Extract the portable ZIP. Keep Flash ID.zip unchanged beside the EXE.
+2. Run Intersoft-Universal-Flash-ID.exe and approve the Windows UAC prompt.
+3. Scan drives and select the exact target physical disk. System/boot and
+   devices without verified Windows protection metadata are blocked.
+4. Select SATA or NVMe (for USB bridges select the underlying SSD protocol).
+5. Select the actual NAND controller family/engine. Model hints are only
+   suggestions, not controller identification. No unknown-controller probing.
+6. Select Normal / unknown, ROM, or Loader/GDP mode as appropriate. These
+   labels describe your selected mode; they do not switch a drive into ROM.
+7. For SMI SATA ROM, enable the documented u flag only on confirmed SMI.
+   For JM SATA ROM, choose the GDP file for the exact known controller;
+   it is copied as gdp.bin in a fresh session directory.
+8. Read Flash ID and review the safety prompt. Do not unplug the drive or
+   close/kill the backend while it is running. Open report folder for logs.
+
+Reports are under %LOCALAPPDATA%\Intersoft\FlashID\Sessions (Windows Go
+UserCacheDir). Each attempt gets its own folder. The app retains original
+reports, console output and required backend assets. The unified report
+includes plausible ID bytes, backend NAND descriptions and a status.
+A count of unique location/ID records is NOT a physical NAND chip count.
+No plausible ID, mismatched target, nonzero exit or missing report disk
+number is never reported as verified hardware success.
+
+ARCHITECTURE
+Native Win32 GUI in Go, no Python/Rust/.NET build chain required to run.
+Get-Disk + Win32_DiskDrive via built-in Windows PowerShell enumerates
+physical disks. WMI-only disks are displayed but blocked for live commands
+when boot/system protection cannot be determined. A fresh identity check
+immediately precedes every engine execution. This reduces wrong-target
+risk but does not eliminate it: do not hot-plug drives during a run.
+All 17 executables from 14 packages were catalogued with SHA-256 hashes.
+Only the selected executable and its exact DLL/BIN dependencies are
+extracted; no old drivers are installed. The original ZIP is unchanged.
+The wrapper uses the documented <disk-number>y argument, yd for legacy
+Phison SATA, and optional u for confirmed SMI SATA. It does not use w or
+b dump flags, though original tools may generate their own report files.
+
+IMPORTANT CONTROLLER EXCEPTIONS
+mv1160_flash_id is NVMe, whereas mv1120_flash_id is SATA.
+phison_e7_flash_id and maxio_nvme_fid are NVMe despite their suffixes.
+phison_nvme_flash_id2 additionally handles direct SATA PS3112/PS3113.
+The archive contains jm_fid, not jm_sata-fid; it covers documented JMF,
+MK and MAS SATA controllers, but not MAS1102 according to its readme.
+SMI USB/legacy transport may not work over UASP. Try the ATA variant
+with a supported SATA/USB bridge, or direct SATA when practical.
+Yeestor SATA and Maxio NVMe do not support ROM-mode FID per readmes;
+Phison S12 ROM only identifies controller, not NAND. ROM support of
+other engines varies by controller, firmware and bridge/driver.
+
+DATA RECOVERY SAFETY
+Not guaranteed read-only. Original tools are opaque third-party binaries.
+The SMI USB readme warns of a possible temporary sector 21930 write on
+unsupported drives; JM switches drive modes and uploads GDP, and some
+Phison variants may unlock vendor access. Even other engines may have
+undocumented side effects. Test on expendable lab disks first. Avoid
+mounted or critical-data disks. No destructive firmware operations are
+added by the wrapper, and it never automatically probes unknown families,
+resets drives, changes drive letters, installs drivers or force-kills a
+running backend. A hung backend can require manual intervention; consult
+its own documentation and avoid interrupting operations if possible.
+
+TEST STATUS
+Linux-side automated tests cover catalogue, drive matching, all 17 exact
+archive extractions with SHA-256, and report parsing (bank, channel/CE,
+FID, empty/garbage IDs, target mismatch, incomplete process). Windows x64
+executable cross-compiled successfully; actual Windows GUI and physical
+SSD/NVMe command execution were not tested here. Driver, bridge, firmware
+and hardware compatibility are not guaranteed. Use Windows 10/11 x64.
+
+THIRD-PARTY TOOLS / REDISTRIBUTION
+Flash ID.zip is a separately obtained, user-supplied archive; it is not included in this public package. Original
+utilities and associated files remain their respective authors' property
+(including Ochkin Vadim as identified in documentation). No redistribution
+license was established. Do not publish the original binaries or ZIP to
+GitHub without permission. The separate source ZIP contains only wrapper
+source, catalogue and tests. This is a unified front end, not a clean-room
+reimplementation of proprietary command protocols or NAND databases.
+
+BUILD SOURCE (optional)
+Go 1.23+; no external Go modules. From source directory in Windows:
+  go build -trimpath -ldflags="-s -w -H windowsgui" -o Intersoft-Universal-Flash-ID.exe .
+  set FLASH_ID_ARCHIVE=C:\path\to\Flash ID.zip
+  go test -v ./...
+Place original archive beside compiled EXE. Alternative launch parameter:
+  Intersoft-Universal-Flash-ID.exe --archive "C:\path\to\Flash ID.zip"
