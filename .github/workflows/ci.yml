@@ -1,0 +1,29 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Offline unit tests (no hardware or proprietary archive)
+        run: go test -count=1 -v ./...
+      - name: Cross-compile Windows x64
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: go build -trimpath -ldflags='-s -w -H windowsgui' -o dist/Intersoft-Universal-Flash-ID.exe .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Intersoft-Universal-Flash-ID-Windows-x64
+          path: dist/Intersoft-Universal-Flash-ID.exe
+          if-no-files-found: error
