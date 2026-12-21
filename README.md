@@ -109,4 +109,4 @@ The original wrapper source and documentation are offered under the [MIT License
 
 ## Project status
 
-v1.2.0 adds an optional Intersoft training enquiry button; v1.1.0 introduced the channel/CE map. Windows runtime and hardware testing, additional validated controller profiles and broader parser coverage are planned improvements, not implemented capabilities. This project is independent of the controller manufacturers and original utility authors.
+v1.2.0 introduced the channel/CE map. Windows runtime and hardware testing, additional validated controller profiles and broader parser coverage are planned improvements, not implemented capabilities. This project is independent of the controller manufacturers and original utility authors.
