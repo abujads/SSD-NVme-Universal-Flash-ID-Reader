@@ -1,0 +1,22 @@
+# User-provided proprietary utilities and local build outputs
+*.zip
+*.rar
+*.7z
+*.exe
+*.dll
+*.bin
+*.sys
+*.gdp
+*.log
+*.dmp
+/dist/
+/Sessions/
+/session*/
+/tools/
+/backends/
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

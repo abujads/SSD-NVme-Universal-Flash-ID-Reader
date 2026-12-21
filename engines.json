@@ -1,0 +1,277 @@
+[
+  {
+    "id": "jm_fid",
+    "title": "JMicron / Maxiotek / Maxio SATA",
+    "bus": "SATA",
+    "note": "ROM needs exact GDP file; changes mode and uploads GDP; MAS1102 unsupported",
+    "pattern": "JMF\\d+|MK81\\d+|MK82\\d+|MAS09\\d+",
+    "flags": "y",
+    "family": "JM",
+    "path": "jm_fid-0.271a/jm_fid-0.271a/jm_fid.exe",
+    "sha256": "5dd08e1b7f135079733fd427f2d250f5e00ad40b26261d79bec22ecb6bb9dd16",
+    "deps": [
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP605.bin",
+        "sha256": "34c676c7fb3ba959e16f0dac5357c97cbed1dba4aac36e2aa07001cce823fa2e"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP606.bin",
+        "sha256": "e5d7f5ca2eac88902e15640efb0a66dca0ec46e4764be0e8b80097a7e98270cd"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP608.bin",
+        "sha256": "10250ff6008a2b26acd57c20c15c78ea41a26db000346fb5cd9f3f99d00e5c1f"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP616.bin",
+        "sha256": "3a01586834798590eb07d4d5a07d852df72a2b441094cf812148bfb5cfd954d2"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP661.bin",
+        "sha256": "697207c22508c19ef531b2bd623f90f727211fed37a9f056cb5b96e70a18155c"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP662.bin",
+        "sha256": "58c6b2c7d3b5913861b935e13248c263098b2592bcaac2ce2e5febdbf03fecc3"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP667.bin",
+        "sha256": "db70fa0d195cefd21f813eec141bce89782b61b9107bf5c7e06abe79a46c3d1d"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP670.bin",
+        "sha256": "5794c6ccc4a25c7e5bf457687f8e4a29b8508e82290ae66250ab8283f7b053b5"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP8115.bin",
+        "sha256": "b4c55218f853abaf68a047095ee42c270476541970f2adf9ac0036f15e9aa9c0"
+      },
+      {
+        "path": "jm_fid-0.271a/jm_fid-0.271a/GDP8215.bin",
+        "sha256": "e07e16c4678782207460971828f0c908ecf45ef9666715aabd7ee5f54698509e"
+      }
+    ]
+  },
+  {
+    "id": "maxio_nvme_fid",
+    "title": "Maxio NVMe",
+    "bus": "NVMe",
+    "note": "ROM mode unsupported; limited GDP mode; locked firmware may fail",
+    "pattern": "MAP1\\d+",
+    "flags": "y",
+    "family": "MAXIO",
+    "path": "maxio_nvme_fid-0.382a/maxio_nvme_fid-0.382a/maxio_nvme_fid.exe",
+    "sha256": "00266652b3f02d1a58a1dfc448860f6f71b06e0d430f43d59b091f22bf38b79e",
+    "deps": []
+  },
+  {
+    "id": "mv1120_flash_id",
+    "title": "Marvell 88NV1120 SATA",
+    "bus": "SATA",
+    "note": "ROM support not established; firmware restrictions",
+    "pattern": "(?:88NV|MV|DM)1120",
+    "flags": "y",
+    "family": "MARVELL",
+    "path": "mv1120_flash_id-v0.241a/mv1120_flash_id-v0.241a/mv1120_flash_id.exe",
+    "sha256": "66a29167c445b1bb912559798c1289667d86577f8b3360f406f36ce75569943d",
+    "deps": []
+  },
+  {
+    "id": "mv1160_flash_id",
+    "title": "Marvell 88NV1160 NVMe",
+    "bus": "NVMe",
+    "note": "NVMe despite archive name; ROM support not established",
+    "pattern": "(?:88NV|MV|DM)1160",
+    "flags": "y",
+    "family": "MARVELL",
+    "path": "mv1160_flash_id-v0.141a/mv1160_flash_id-v0.141a/mv1160_flash_id.exe",
+    "sha256": "c76185488f6ed398ad0ccde23398ad3379e0722e5e8d1cb439d0ac376f72d09a",
+    "deps": []
+  },
+  {
+    "id": "phison_e7_flash_id",
+    "title": "Phison E-series NVMe",
+    "bus": "NVMe",
+    "note": "Selected ROM models supported; standard driver limitations",
+    "pattern": "PS50\\d+",
+    "flags": "y",
+    "family": "PHISON",
+    "path": "phison_e7_flash_id-0.3a/phison_e7_flash_id-0.3a/phison_e7_flash_id.exe",
+    "sha256": "9f6b96a134e2f388f7e59c3da0e19c9dce1a110630ba3e327af3b900496a07c4",
+    "deps": []
+  },
+  {
+    "id": "phison_flash_id(pciide)",
+    "title": "Phison legacy SATA IDE",
+    "bus": "SATA",
+    "note": "IDE-specific variant; no automatic driver changes",
+    "pattern": "PS31(?:05|08|09|10|11)|SATAFIRM S11",
+    "flags": "yd",
+    "family": "PHISON",
+    "path": "phison_flash_id845/phison_flash_id845/for_ide_mode/phison_flash_id(pciide).exe",
+    "sha256": "b5cd584fad6f1a0b61f201d646eb803459e965f6e33b15424c78560df79172c3",
+    "deps": []
+  },
+  {
+    "id": "phison_flash_id",
+    "title": "Phison S5/S8/S9/S10/S11 SATA",
+    "bus": "SATA",
+    "note": "May unlock vendor commands; d disables defect/erase-count lists",
+    "pattern": "PS31(?:05|08|09|10|11)|SATAFIRM S11",
+    "flags": "yd",
+    "family": "PHISON",
+    "path": "phison_flash_id845/phison_flash_id845/phison_flash_id.exe",
+    "sha256": "7a277632ef7e8b35ffe74ff22a1241c600f0298da4722c383686ad57e44d8790",
+    "deps": []
+  },
+  {
+    "id": "phison_nvme_flash_id",
+    "title": "Phison legacy NVMe DLL",
+    "bus": "NVMe",
+    "note": "Legacy driver requirements; limited locked firmware support",
+    "pattern": "PS50(?:07|08|12|13)",
+    "flags": "y",
+    "family": "PHISON",
+    "path": "phison_nvme_flash_id-0.183a/phison_nvme_flash_id-0.183a/phison_nvme_flash_id.exe",
+    "sha256": "b4af60702c0aea74e18aa3512fa7fb906302e71ba2754a18881292ba30496a6e",
+    "deps": [
+      {
+        "path": "phison_nvme_flash_id-0.183a/phison_nvme_flash_id-0.183a/msvcp100.dll",
+        "sha256": "d769fafa2b3232de9fa7153212ba287f68e745257f1c00fafb511e7a02de7adf"
+      },
+      {
+        "path": "phison_nvme_flash_id-0.183a/phison_nvme_flash_id-0.183a/msvcr100.dll",
+        "sha256": "60c06e0fa4449314da3a0a87c1a9d9577df99226f943637e06f61188e5862efa"
+      },
+      {
+        "path": "phison_nvme_flash_id-0.183a/phison_nvme_flash_id-0.183a/phison_nvme_flash_id.dll",
+        "sha256": "f770a63ecf30f9ee97fe15ce2dd416393e316a0248c94c615e3f6482247a2997"
+      }
+    ]
+  },
+  {
+    "id": "phison_nvme_flash_id2",
+    "title": "Phison NVMe DLL v2 / direct SATA S12/S13",
+    "bus": "Both",
+    "note": "Also direct SATA PS3112/13; may unlock vendor access; no USB SATA",
+    "pattern": "PS50\\d+|PS31(?:12|13)",
+    "flags": "y",
+    "family": "PHISON",
+    "path": "phison_nvme_flash_id2-0.393a/phison_nvme_flash_id2-0.393a/phison_nvme_flash_id2.exe",
+    "sha256": "2057998e95ab3872267e325c2e83027d0c36a9bb9640c6fc29a57a51442c591a",
+    "deps": [
+      {
+        "path": "phison_nvme_flash_id2-0.393a/phison_nvme_flash_id2-0.393a/msvcp100.dll",
+        "sha256": "d769fafa2b3232de9fa7153212ba287f68e745257f1c00fafb511e7a02de7adf"
+      },
+      {
+        "path": "phison_nvme_flash_id2-0.393a/phison_nvme_flash_id2-0.393a/msvcr100.dll",
+        "sha256": "60c06e0fa4449314da3a0a87c1a9d9577df99226f943637e06f61188e5862efa"
+      },
+      {
+        "path": "phison_nvme_flash_id2-0.393a/phison_nvme_flash_id2-0.393a/phison_nvme_flash_id2.dll",
+        "sha256": "d5d16950f72664303d065e6b42eb77adb61d5a4a6629673c314211c7898a681c"
+      },
+      {
+        "path": "phison_nvme_flash_id2-0.393a/phison_nvme_flash_id2-0.393a/phison_nvme_flash_id4p.dll",
+        "sha256": "475c1f45c70ca0effd8101ad0d04871a92faf77350d45a00c68c8630a374cf36"
+      }
+    ]
+  },
+  {
+    "id": "phison_s12_flash_id",
+    "title": "Phison S12/S13 SATA",
+    "bus": "SATA",
+    "note": "ROM controller only, no ROM FID; locked firmware may fail",
+    "pattern": "PS31(?:12|13)|SATAFIRM S12",
+    "flags": "y",
+    "family": "PHISON",
+    "path": "phison_s12_flash_id-0.171/phison_s12_flash_id-0.171/phison_s12_flash_id.exe",
+    "sha256": "ca8c26f790e5cfa85b8a5167b19388f2d420b2c89009b214383d71b86551f211",
+    "deps": []
+  },
+  {
+    "id": "rtl_flash_id",
+    "title": "Realtek SATA",
+    "bus": "SATA",
+    "note": "RTS57xx/RL6468 SATA; ROM support not established",
+    "pattern": "RTS573\\d|RL6468|RM1135",
+    "flags": "y",
+    "family": "RTL",
+    "path": "rtl_flash_id-v0.17a/rtl_flash_id-v0.17a/rtl_flash_id.exe",
+    "sha256": "636823197c5634acbf9254dafe554a8e6044df957ba0f5a6436d1765907cdf70",
+    "deps": []
+  },
+  {
+    "id": "rtl_nvme_flash_id",
+    "title": "Realtek NVMe",
+    "bus": "NVMe",
+    "note": "RTS5762/3/5/6; RTS5760 unsupported; ROM not established",
+    "pattern": "RTS576[2356]",
+    "flags": "y",
+    "family": "RTL",
+    "path": "rtl_nvme_flash_id-v0.17a/rtl_nvme_flash_id-v0.17a/rtl_nvme_flash_id.exe",
+    "sha256": "0c81ab3bfb4f8c973791680d9893d8bd8294ebdcbe722c4a9fb99cbc2e9f4f2a",
+    "deps": []
+  },
+  {
+    "id": "sg_flash_id",
+    "title": "Yeestor / SiliconGo SATA",
+    "bus": "SATA",
+    "note": "YS908x; firmware mode only, ROM unsupported",
+    "pattern": "YS908\\w*|SG908\\w*",
+    "flags": "y",
+    "family": "SG",
+    "path": "sg_flash_id-v0.145a/sg_flash_id-v0.145a/sg_flash_id.exe",
+    "sha256": "546cbb1a076ec4c908224d40cd5a54c29a5d8049ef64ba78dc7a5422574ec8ca",
+    "deps": []
+  },
+  {
+    "id": "smi_flash_id_ata",
+    "title": "Silicon Motion SATA / ATA",
+    "bus": "SATA",
+    "note": "SM224x/225x; ROM mode with explicit u",
+    "pattern": "SM22(?:4|5)\\d|SM59XT|SMI.*SATA",
+    "flags": "y",
+    "family": "SMI",
+    "path": "smi_flash_id-v0.569a/smi_flash_id-v0.569a/smi_flash_id_ata.exe",
+    "sha256": "66be6aa62d5a8539a7f8e7e4bbf36ce8be89a9a4e8a99ee37647a8a9a3a4af50",
+    "deps": []
+  },
+  {
+    "id": "smi_flash_id_usb",
+    "title": "Silicon Motion USB / legacy SATA",
+    "bus": "SATA",
+    "note": "ROM mode with explicit u; may temporarily write sector 21930; non-UASP bridge",
+    "pattern": "SM22(?:4|5)\\d|SM59XT",
+    "flags": "y",
+    "family": "SMI",
+    "path": "smi_flash_id-v0.569a/smi_flash_id-v0.569a/smi_flash_id_usb.exe",
+    "sha256": "40d4530255cdc07097080b6e1adbe5b83f013d3944a49b40d7226844265ada44",
+    "deps": []
+  },
+  {
+    "id": "smi_sd_flash_id",
+    "title": "Silicon Motion SD / MMC",
+    "bus": "SD",
+    "note": "SD/MMC only; not an SSD reader",
+    "pattern": "SM26\\d+|SM27\\d+",
+    "flags": "y",
+    "family": "SMI",
+    "path": "smi_flash_id-v0.569a/smi_flash_id-v0.569a/smi_sd_flash_id.exe",
+    "sha256": "dd00a4f9695866822d6b269e153d2ca82eddc12124a03a810433728c34ca0cbb",
+    "deps": []
+  },
+  {
+    "id": "smi_nvme_flash_id",
+    "title": "Silicon Motion NVMe",
+    "bus": "NVMe",
+    "note": "ROM mode supported on documented models; bridge/driver dependent",
+    "pattern": "SM22(?:6|7)\\d|SM25\\d+|SM83\\d+",
+    "flags": "y",
+    "family": "SMI",
+    "path": "smi_nvme_flash_id-0.275a/smi_nvme_flash_id-0.275a/smi_nvme_flash_id.exe",
+    "sha256": "2bd7efdc2d9bfce06c3b074265c51d4e1853c76728214eb6c29675e628219f3c",
+    "deps": []
+  }
+]
