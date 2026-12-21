@@ -54,8 +54,6 @@ Windows 10/11 x64 is the intended platform. Reports are stored under `%LOCALAPPD
 
 Interested in practical HDD, SSD and NVMe data recovery, firmware troubleshooting, MRT and PC-3000 training? [Enquire via WhatsApp (+91 9824144698)](https://wa.me/919824144698?text=Hello%20Intersoft%2C%20I%20am%20using%20Universal%20Flash%20ID%20and%20would%20like%20details%20about%20your%20professional%20data%20recovery%20training%20courses.).
 
-The desktop application has a small, optional training footer. Only clicking its WhatsApp button opens a fixed enquiry URL in the default browser; users choose whether to send the message. No drive data, diagnostic reports or controller information is attached. There is no advertising SDK, background promotional network request, registration requirement or change to Flash ID availability.
-
 ## Data recovery safety
 
 **Do not assume these operations are read-only.** The external utilities are opaque and can modify device state. In particular, SMI USB documentation warns of a possible temporary sector write, JM GDP workflows can upload a loader/change modes, and some Phison variants can unlock vendor access. ROM mode selection is operator-declared; it does not place the drive in ROM mode or prove that mode is active.
