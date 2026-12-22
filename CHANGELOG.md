@@ -2,9 +2,6 @@
 
 ## 1.2.0
 
-- Add a compact Intersoft professional training footer and optional WhatsApp enquiry button (+91 9824144698).
-- Show a general or SSD/NVMe training hint based on the selected controller family.
-- Open a fixed, prefilled enquiry link only after a click; no drive data or automatic telemetry.
 - Preserve the existing Flash ID and CH/CE Map workflows.
 
 ## 1.1.0
