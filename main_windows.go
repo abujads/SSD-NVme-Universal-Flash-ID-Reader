@@ -112,46 +112,78 @@ func setBusy(b bool) {
 	}
 	enable(openBtn, !b && latestDir != "")
 	enable(mapBtn, !b && currentMap != "")
+	for _, h := range navButtons {
+		enable(h, !b)
+	}
+	for _, h := range []uintptr{labAction, labSecondary, labInput, labOpen} {
+		if h != 0 {
+			enable(h, !b)
+		}
+	}
+	if labOpen != 0 {
+		enable(labOpen, !b && (latestDiagDir != "" || latestDir != ""))
+	}
 }
 func add(class, title string, x, y, w, h, id int, style uintptr) uintptr {
-	r := call(u, "CreateWindowExW", 0, ptr(class), ptr(title), style|0x50000000, uintptr(x), uintptr(y), uintptr(w), uintptr(h), hwnd, uintptr(id), instance, 0)
+	r := call(u, "CreateWindowExW", 0, ptr(class), ptr(title), style|0x50000000, uintptr(x+navOffset), uintptr(y), uintptr(w), uintptr(h), hwnd, uintptr(id), instance, 0)
 	send(r, 0x30, font, 1)
 	return r
 }
-func label(s string, x, y, w int) { add("STATIC", s, x, y, w, 22, 0, 0) }
+func label(s string, x, y, w int) { uiLabel(s, x, y, w, 22, uiMuted, uiWhite, smallFont) }
 func layout() {
-	font = call(g, "GetStockObject", 17)
-	label("INTERSOFT  /  UNIVERSAL FLASH ID  v1.2", 18, 13, 920)
-	label("Select a physical disk and confirmed controller. USB bridge type is not a NAND controller.", 18, 37, 930)
-	label("Target physical drive", 18, 68, 740)
-	driveBox = add("COMBOBOX", "", 18, 90, 780, 250, idDrive, 0x200003)
-	scanBtn = add("BUTTON", "Scan drives", 812, 89, 150, 29, idScan, 0)
-	label("Underlying protocol", 18, 126, 220)
-	label("Drive mode", 259, 126, 325)
-	label("ROM GDP (JMicron only)", 612, 126, 340)
-	busBox = add("COMBOBOX", "", 18, 148, 225, 180, idBus, 3)
-	modeBox = add("COMBOBOX", "", 259, 148, 337, 180, idMode, 3)
-	gdpBox = add("COMBOBOX", "", 612, 148, 350, 250, idGDP, 0x200003)
-	label("Controller-specific engine (confirm against PCB/controller marking)", 18, 183, 930)
-	engineBox = add("COMBOBOX", "", 18, 205, 944, 330, idEngine, 0x200003)
-	forceBox = add("BUTTON", "SMI SATA: use documented u flag (confirmed controller only)", 18, 238, 940, 24, idForce, 3)
-	noteBox = add("STATIC", "", 18, 270, 944, 66, 0, 0)
-	readBtn = add("BUTTON", "Read Flash ID", 18, 342, 180, 34, idRead, 0)
-	openBtn = add("BUTTON", "Open report folder", 210, 342, 185, 34, idOpen, 0)
-	mapBtn = add("BUTTON", "CH / CE Map", 407, 342, 145, 34, idMap, 0)
-	statusBox = add("STATIC", "Ready", 565, 350, 397, 25, 0, 0)
-	monoFont = call(g, "GetStockObject", 16) // SYSTEM_FIXED_FONT
-	outputBox = add("EDIT", "", 18, 390, 944, 256, 0, 0x00b008c4|0x00010000)
+	font = makeFont(15, 400, "Segoe UI")
+	titleFont = makeFont(25, 600, "Segoe UI")
+	sectionFont = makeFont(15, 600, "Segoe UI")
+	smallFont = makeFont(13, 400, "Segoe UI")
+	monoFont = makeFont(14, 400, "Consolas")
+	cellFont = makeFont(12, 400, "Consolas")
+	metricFont = makeFont(23, 600, "Segoe UI")
+	headerTitle = uiLabel("INTERSOFT  /  FLASH ID LAB", 22, 9, 650, 32, uiWhite, uiHeader, titleFont)
+	headerSub = uiLabel("SSD & NVMe diagnostic workspace", 24, 40, 680, 18, 0x00C4B8A8, uiHeader, smallFont)
+	versionLabel = uiLabel("WINDOWS x64   |   v1.3.0", 808, 24, 215, 24, uiWhite, uiHeader, sectionFont)
+	fullscreenBtn = uiButton("Full screen  F11", 820, 9, 150, 34, idFullscreen)
+	setupTitle = uiLabel("01  /  DEVICE SETUP", 27, 89, 280, 24, uiAccent, uiWhite, sectionFont)
+	driveLabel = uiLabel("Physical drive", 27, 122, 275, 18, uiMuted, uiWhite, smallFont)
+	driveBox = add("COMBOBOX", "", 27, 144, 282, 240, idDrive, 0x210003)
+	send(driveBox, 0x160, 680, 0) // CB_SETDROPPEDWIDTH
+	scanBtn = uiButton("Scan drives", 27, 179, 282, 32, idScan)
+	busLabel = uiLabel("Underlying protocol", 27, 221, 275, 18, uiMuted, uiWhite, smallFont)
+	busBox = add("COMBOBOX", "", 27, 242, 282, 180, idBus, 0x210003)
+	modeLabel = uiLabel("Drive mode", 27, 276, 275, 18, uiMuted, uiWhite, smallFont)
+	modeBox = add("COMBOBOX", "", 27, 297, 282, 180, idMode, 0x210003)
+	engineLabel = uiLabel("Controller engine", 27, 331, 275, 18, uiMuted, uiWhite, smallFont)
+	engineBox = add("COMBOBOX", "", 27, 352, 282, 320, idEngine, 0x210003)
+	send(engineBox, 0x160, 700, 0)
+	gdpLabel = uiLabel("ROM GDP (JM SATA only)", 27, 386, 275, 18, uiMuted, uiWhite, smallFont)
+	gdpBox = add("COMBOBOX", "", 27, 407, 282, 230, idGDP, 0x210003)
+	forceBox = theme(add("BUTTON", "SMI SATA: documented u flag", 27, 441, 282, 25, idForce, 0x10003), uiInk, uiWhite, smallFont)
+	noteBox = theme(add("EDIT", "", 27, 474, 282, 115, 0, 0x00210844), uiMuted, uiWhite, smallFont)
+	readBtn = uiButton("Read Flash ID", 27, 598, 282, 36, idRead)
+	resultHeading = uiLabel("02  /  NAND DIAGNOSTICS", 348, 89, 390, 24, uiAccent, uiWhite, sectionFont)
+	openBtn = uiButton("Open reports", 884, 87, 131, 28, idOpen)
+	geometryNAND = uiLabel("NAND identification not yet available", 348, 120, 667, 20, uiInk, uiWhite, sectionFont)
+	for i, name := range []string{"CHANNELS", "CE / CH", "DIE / CE", "PLANES / DIE"} {
+		metricLabels[i] = theme(add("STATIC", name, 348+i*165, 145, 160, 19, 0, 0x81), uiMuted, uiNeutralBg, smallFont)
+		metricValues[i] = theme(add("STATIC", "--", 348+i*165, 164, 160, 27, 0, 0x81), uiInk, uiNeutralBg, metricFont)
+	}
+	geometryDetail = uiLabel("", 348, 171, 667, 32, uiMuted, uiWhite, smallFont)
+	mapBtn = uiButton("CH / CE Map", 348, 207, 145, 32, idMap)
+	statusBox = uiLabel("Ready", 505, 213, 510, 24, uiMuted, uiWhite, smallFont)
+	outputBox = theme(add("EDIT", "", 348, 248, 667, 382, 0, 0x00b008c4|0x00010000), uiInk, uiWhite, monoFont)
 	send(outputBox, 0xc5, 0x7ffffffe, 0)
-	add("STATIC", "", 18, 656, 944, 2, 0, 0x10) // separator
-	label("INTERSOFT  |  PROFESSIONAL DATA RECOVERY TRAINING", 18, 663, 655)
-	trainingNote = add("STATIC", trainingHint(""), 18, 684, 655, 25, 0, 0)
-	add("BUTTON", "WhatsApp: +91 98241 44698", 690, 665, 272, 40, idTraining, 0x10000)
+	initMapPanel()
+	initLab()
+	trainingTitle = uiLabel("INTERSOFT  /  PROFESSIONAL DATA RECOVERY TRAINING", 27, 664, 685, 21, uiAccent, uiWhite, sectionFont)
+	trainingNote = uiLabel(trainingHint(""), 27, 685, 685, 20, uiMuted, uiWhite, smallFont)
+	trainingButton = uiButton("WhatsApp  +91 98241 44698", 743, 668, 272, 34, idTraining)
+	resetGeometry()
 	combo(busBox, buses, 0)
 	combo(modeBox, modes, 0)
 	combo(gdpBox, gdps, 0)
 	enable(openBtn, false)
 	enable(mapBtn, false)
+	layoutReady = true
+	resizeDashboard()
 	refreshEngines()
 	scan()
 }
@@ -193,11 +225,16 @@ func updateNote() {
 func clearMap() {
 	currentMap, currentReport = "", ""
 	showingMap = false
+	hideMapPanel()
+	moveOutput(348, 248, 667, 382)
+	resetGeometry()
+	viewBase, viewShown = MapView{}, MapView{}
 	set(mapBtn, "CH / CE Map")
-	send(outputBox, 0x30, font, 1)
+	send(outputBox, 0x30, monoFont, 1)
 	enable(mapBtn, false)
 }
 func driveChanged() {
+	clearLabTarget()
 	clearMap()
 	textBox(outputBox, "")
 	d, ok := selectedDrive()
@@ -217,9 +254,10 @@ func driveChanged() {
 	combo(gdpBox, gdps, 0)
 	send(forceBox, 0xf1, 0, 0)
 	refreshEngines()
+	selectPage(activePage)
 }
 
-const ps = `$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); $rows=@(); $w=@(Get-CimInstance Win32_DiskDrive); $ds=@(); try {$ds=@(Get-Disk -ErrorAction Stop)} catch {}; foreach($x in $ds){$m=$w|Where-Object {$_.Index -eq $x.Number}|Select-Object -First 1; $p=@(); try {$p=@(Get-Partition -DiskNumber $x.Number -ErrorAction Stop | Where-Object {$_.DriveLetter -match '^[A-Z]$'} | ForEach-Object {$_.DriveLetter})} catch {}; $rows += [pscustomobject]@{Number=[int]$x.Number; Model=[string]$(if($m.Model){$m.Model}else{$x.FriendlyName}); Bus=[string]$x.BusType; Serial=[string]$x.SerialNumber; UniqueID=[string]$x.UniqueId; Path=[string]$x.Path; Firmware=[string]$x.FirmwareVersion; Size=[uint64]$x.Size; Boot=[bool]$x.IsBoot; System=[bool]$x.IsSystem; Verified=($null -ne $x.IsBoot -and $null -ne $x.IsSystem); Mounted=($p -join ',')}}; foreach($m in $w){if($null -eq ($ds|Where-Object {$_.Number -eq $m.Index}|Select-Object -First 1)){$rows += [pscustomobject]@{Number=[int]$m.Index; Model=[string]$m.Model; Bus=[string]$m.InterfaceType; Serial=[string]$m.SerialNumber; Path=[string]$m.PNPDeviceID; Firmware=[string]$m.FirmwareRevision; Size=[uint64]$m.Size; Boot=$false; System=$false; Verified=$false; Mounted='unknown'}}}; ConvertTo-Json -InputObject @($rows) -Compress`
+const ps = `$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[System.Text.UTF8Encoding]::new($false); $rows=@(); $w=@(Get-CimInstance Win32_DiskDrive); $ds=@(); try {$ds=@(Get-Disk -ErrorAction Stop)} catch {}; foreach($x in $ds){$m=$w|Where-Object {$_.Index -eq $x.Number}|Select-Object -First 1; $p=@(); try {$p=@(Get-Partition -DiskNumber $x.Number -ErrorAction Stop | Where-Object {$_.DriveLetter -match '^[A-Z]$'} | ForEach-Object {$_.DriveLetter})} catch {}; $rows += [pscustomobject]@{Number=[int]$x.Number; Model=[string]$(if($m.Model){$m.Model}else{$x.FriendlyName}); Bus=[string]$x.BusType; Serial=[string]$x.SerialNumber; UniqueID=[string]$x.UniqueId; Path=[string]$x.Path; Firmware=[string]$x.FirmwareVersion; Size=[uint64]$x.Size; LogicalSector=[uint64]$x.LogicalSectorSize; Boot=[bool]$x.IsBoot; System=[bool]$x.IsSystem; Verified=($null -ne $x.IsBoot -and $null -ne $x.IsSystem); Mounted=($p -join ',')}}; foreach($m in $w){if($null -eq ($ds|Where-Object {$_.Number -eq $m.Index}|Select-Object -First 1)){$rows += [pscustomobject]@{Number=[int]$m.Index; Model=[string]$m.Model; Bus=[string]$m.InterfaceType; Serial=[string]$m.SerialNumber; Path=[string]$m.PNPDeviceID; Firmware=[string]$m.FirmwareRevision; Size=[uint64]$m.Size; Boot=$false; System=$false; Verified=$false; Mounted='unknown'}}}; ConvertTo-Json -InputObject @($rows) -Compress`
 
 func listDrives() ([]Drive, error) {
 	p := filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
@@ -239,6 +277,8 @@ func scan() {
 	if busy {
 		return
 	}
+	clearLabTarget()
+	selectPage(1)
 	clearMap()
 	textBox(outputBox, "")
 	setBusy(true)
@@ -325,7 +365,9 @@ func start() {
 	if msg(warning, 0x34|0x100) != 6 {
 		return
 	}
+	selectPage(1)
 	clearMap()
+	latestDir = ""
 	setBusy(true)
 	textBox(outputBox, "Preparing fresh session and rechecking target...\nDo not unplug the drive or terminate the utility while running.")
 	set(statusBox, "Running original engine...")
@@ -338,10 +380,20 @@ func start() {
 				if data, er := os.ReadFile(filepath.Join(dir, "Flash-map.txt")); er == nil {
 					currentMap = string(data)
 				}
+				if data, er := os.ReadFile(filepath.Join(dir, "Flash-map.json")); er == nil {
+					var v MapView
+					if json.Unmarshal(data, &v) == nil {
+						initView(v, e.ID)
+					}
+				}
 			}
 			setBusy(false)
 			textBox(outputBox, out)
-			set(statusBox, "Finished - review report and status")
+			if currentMap != "" && viewBase.Kind != "" {
+				selectPage(2)
+			}
+			showGeometry(viewBase)
+			set(statusBox, "Finished - review evidence and report")
 		})
 	}()
 }
@@ -426,7 +478,12 @@ func run(d Drive, e Engine, flags, gdp, mode string) (string, string) {
 	}
 	r := raw.String()
 	head := fmt.Sprintf("Target: %s\nSerial: %s\nEngine: %s\nOperator mode: %s\nProcess exit: %v\n\n", d.label(), d.Serial, e.ID, mode, err)
-	mapping := flashMap(r, d.Number, err == nil)
+	mapping, view := flashMapWithView(r, d.Number, err == nil)
+	if data, er := json.MarshalIndent(view, "", "  "); er == nil {
+		if er = os.WriteFile(filepath.Join(dir, "Flash-map.json"), data, 0600); er != nil {
+			mapping += "\nStructured map save failed: " + er.Error()
+		}
+	}
 	mapErr := os.WriteFile(filepath.Join(dir, "Flash-map.txt"), []byte(head+mapping), 0600)
 	if mapErr != nil {
 		mapping += "\nMap save failed: " + mapErr.Error()
@@ -436,10 +493,36 @@ func run(d Drive, e Engine, flags, gdp, mode string) (string, string) {
 }
 func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 	switch m {
+	case 0x0005: // WM_SIZE
+		if w != 1 {
+			resizeDashboard()
+		}
+		return 0
+	case 0x0024: // WM_GETMINMAXINFO
+		applyMinTrack(l)
+		return 0
 	case 0x111:
 		id := int(w & 0xffff)
 		note := int((w >> 16) & 0xffff)
+		if id >= idNavBase && id < idNavBase+len(navNames) {
+			selectPage(id - idNavBase)
+			return 0
+		}
 		switch id {
+		case idFullscreen:
+			toggleFullscreen()
+		case idLabAction:
+			labClick(false)
+		case idLabSecondary:
+			labClick(true)
+		case idLabOpen:
+			p := latestDiagDir
+			if p == "" {
+				p = latestDir
+			}
+			if p != "" {
+				call(shell, "ShellExecuteW", hwnd, ptr("open"), ptr(p), 0, 0, 1)
+			}
 		case idScan:
 			scan()
 		case idDrive:
@@ -465,16 +548,26 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 			}
 		case idMap:
 			if currentMap != "" && !busy {
-				showingMap = !showingMap
-				if showingMap {
-					send(outputBox, 0x30, monoFont, 1)
-					textBox(outputBox, currentMap)
-					set(mapBtn, "Full Report")
+				if viewBase.Kind == "" {
+					showingMap = !showingMap
+					if showingMap {
+						textBox(outputBox, currentMap)
+						set(mapBtn, "Full Report")
+					} else {
+						textBox(outputBox, currentReport)
+						set(mapBtn, "CH / CE Map")
+					}
 				} else {
-					send(outputBox, 0x30, font, 1)
-					textBox(outputBox, currentReport)
-					set(mapBtn, "CH / CE Map")
+					showMap(!showingMap)
 				}
+			}
+		case idMapMode:
+			if note == 1 {
+				chooseMapMode()
+			}
+		case idMapPage:
+			if note == 1 && showingMap {
+				renderMapPanel()
 			}
 		case idOpen:
 			if latestDir != "" {
@@ -482,6 +575,15 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 			}
 		}
 		return 0
+	case 0x138, 0x133, 0x135: // static, edit, button control colours
+		return themeStatic(w, l)
+	case 0xF: // WM_PAINT
+		paintDashboard(h)
+		return 0
+	case 0x2B: // WM_DRAWITEM
+		if drawButton(l) {
+			return 1
+		}
 	case WM_APP:
 		select {
 		case f := <-events:
@@ -534,10 +636,7 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "--archive" && len(os.Args) > 2 {
 		archive = os.Args[2]
 	}
-	if _, err := os.Stat(archive); err != nil {
-		msg("Place the original Flash ID.zip beside the EXE.\r\n"+archive, 0x10)
-		return
-	}
+	// Standard diagnostics can be used without the optional external FID archive.
 	if call(shell, "IsUserAnAdmin") == 0 {
 		args := ""
 		if len(os.Args) > 1 {
@@ -552,24 +651,33 @@ func main() {
 	instance = call(k, "GetModuleHandleW", 0)
 	class := "IntersoftFlashIDWindow"
 	classPtr, _ := syscall.UTF16PtrFromString(class)
-	c := wc{Proc: syscall.NewCallback(wndProc), Instance: instance, Cursor: call(u, "LoadCursorW", 0, 32512), Background: 16, ClassName: uintptr(unsafe.Pointer(classPtr))}
+	c := wc{Proc: syscall.NewCallback(wndProc), Instance: instance, Cursor: call(u, "LoadCursorW", 0, 32512), Background: brush(uiBG), ClassName: uintptr(unsafe.Pointer(classPtr))}
 	if call(u, "RegisterClassW", uintptr(unsafe.Pointer(&c))) == 0 {
 		msg("Cannot register window", 0x10)
 		return
 	}
-	hwnd = call(u, "CreateWindowExW", 0, ptr(class), ptr("Intersoft Universal SSD / NVMe Flash ID"), 0x00ca0000, 20, 5, 1000, 755, 0, 0, instance, 0)
+	hwnd = call(u, "CreateWindowExW", 0, ptr(class), ptr("Intersoft Flash ID Lab  |  v1.3.0"), 0x02cf0000, 20, 5, 1226, 755, 0, 0, instance, 0)
 	if hwnd == 0 {
 		msg("Cannot create window", 0x10)
 		return
 	}
 	layout()
-	call(u, "ShowWindow", hwnd, 5)
+	call(u, "ShowWindow", hwnd, 3) // start maximized
+	resizeDashboard()
 	call(u, "UpdateWindow", hwnd)
 	var m message
 	for {
 		r := int32(call(u, "GetMessageW", uintptr(unsafe.Pointer(&m)), 0, 0, 0))
 		if r <= 0 {
 			break
+		}
+		if m.Message == 0x0100 { // F11 even with a child control focused; Esc exits fullscreen
+			if m.WParam == 0x7a || (m.WParam == 0x1b && fullScreen) {
+				if m.LParam&(1<<30) == 0 {
+					toggleFullscreen()
+				}
+				continue
+			}
 		}
 		call(u, "TranslateMessage", uintptr(unsafe.Pointer(&m)))
 		call(u, "DispatchMessageW", uintptr(unsafe.Pointer(&m)))

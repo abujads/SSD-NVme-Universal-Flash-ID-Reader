@@ -36,7 +36,7 @@ func catalog() []Engine {
 type Drive struct {
 	Number                                       int
 	Model, Bus, Serial, UniqueID, Path, Firmware string
-	Size                                         uint64
+	Size, LogicalSector                          uint64
 	Boot, System, Verified                       bool
 	Mounted                                      string
 }
@@ -49,7 +49,7 @@ func (d Drive) label() string {
 	return fmt.Sprintf("Disk %d | %s | %s | %.2f GB%s", d.Number, d.Model, d.Bus, float64(d.Size)/1e9, protect)
 }
 func sameDrive(a, b Drive) bool {
-	return a.Number == b.Number && a.Model == b.Model && a.Bus == b.Bus && a.Serial == b.Serial && a.UniqueID == b.UniqueID && a.Path == b.Path && a.Size == b.Size && a.Firmware == b.Firmware
+	return a.Number == b.Number && a.Model == b.Model && a.Bus == b.Bus && a.Serial == b.Serial && a.UniqueID == b.UniqueID && a.Path == b.Path && a.Size == b.Size && a.LogicalSector == b.LogicalSector && a.Firmware == b.Firmware
 }
 func compatible(e Engine, bus string, d Drive) bool {
 	if e.Bus == "Both" {

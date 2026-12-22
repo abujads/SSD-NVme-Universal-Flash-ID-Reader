@@ -57,9 +57,14 @@ func maskBits(v uint64) []int {
 // Build a display from the original report only; never send hardware commands.
 // Bank indices are NOT assumed to correspond to physical channel/CE positions.
 func flashMap(s string, n int, exitOK bool) string {
+	text, _ := flashMapWithView(s, n, exitOK)
+	return text
+}
+
+func flashMapWithView(s string, n int, exitOK bool) (string, MapView) {
 	found, match := reportDrive(s, n)
 	if !match {
-		return "FLASH MAP: DRIVE MISMATCH - results discarded.\n"
+		return "FLASH MAP: DRIVE MISMATCH - results discarded.\n", MapView{Kind: "mismatch"}
 	}
 	var b strings.Builder
 	b.WriteString("NAND FLASH MAP / CHANNEL x CE\n")
@@ -69,7 +74,7 @@ func flashMap(s string, n int, exitOK bool) string {
 	slots := map[[2]int]mapSlot{}
 	banks := map[int]mapSlot{}
 	other := map[string]mapSlot{}
-	maxCh, maxCE := 3, 3 // minimum display extent only, not hardware geometry
+	maxCh, maxCE := -1, -1 // extent follows reported coordinates, not controller maximum
 	for _, m := range bankRE.FindAllStringSubmatch(s, -1) {
 		v := slotOf(m)
 		if c := coordRE.FindStringSubmatch(m[1]); c != nil {
@@ -189,6 +194,12 @@ func flashMap(s string, n int, exitOK bool) string {
 			b.WriteByte('\n')
 		}
 	}
+	view := collectMapView(slots, banks, maxCh, maxCE, inferred, !found || !exitOK, len(masks) > 0 || badMask)
+	view.Geometry = geometryFrom(s, view)
+	b.WriteString("\n" + view.Geometry.summary())
+	if view.Geometry.Warning != "" {
+		b.WriteString(view.Geometry.Warning + "\n")
+	}
 	// Keep all bank IDs, including zeros, without inventing channel assignments.
 	if len(banks) > 0 {
 		b.WriteString("BANK RESPONSES (original numbering)\n")
@@ -219,5 +230,5 @@ func flashMap(s string, n int, exitOK bool) string {
 			}
 		}
 	}
-	return b.String()
+	return b.String(), view
 }

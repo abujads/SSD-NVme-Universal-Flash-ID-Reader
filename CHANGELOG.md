@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — v1.3.0 (prepared)
+## v1.3.0
 
 - Native drive information and standard ATA/NVMe Identify queries.
 - NVMe SMART health, temperature, usage, power cycles and media error information where supported.
@@ -12,7 +12,7 @@
 - Local diagnostic reports and raw Identify/SMART exports.
 - Standard diagnostics can run without Flash ID.zip. All 17 original Flash ID backend profiles remain available.
 
-Offline tests and Windows x64 compilation passed. Release publication and hardware validation pending.
+Offline tests and Windows x64 compilation passed. Live Windows and hardware validation pending.
 
 ## 1.2.0
 
